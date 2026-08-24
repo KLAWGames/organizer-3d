@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="PillarDefinition" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/data/pillar_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"pillar_01"
+required_item_ids = Array[StringName]([])
+unlocks_building_id = &"house_01"

@@ -1,0 +1,23 @@
+---
+description: GDScript conventions for Organizer 3D
+globs: **/*.gd
+alwaysApply: false
+---
+
+# GDScript
+
+- Type everything: parameters, returns, member vars (`var speed: float = 5.0`).
+- Use `class_name` for types other scenes need (`ItemDefinition`, `RisingBuilding`).
+- Prefer signals over reaching into other nodes. Autoloads (`Inventory`, `GameState`) are the shared stores.
+- Gameplay data is a `Resource`, not a Dictionary of string keys.
+
+```gdscript
+# BAD
+var item := {"id": "lantern", "name": "Lantern"}
+
+# GOOD
+@export var item: ItemDefinition
+```
+
+- No weapons, health, or enemy AI. Interactables implement `interact(player) -> void`.
+- Keep functions small. Put item / pillar definitions in `data/`, not inside `_ready()`.

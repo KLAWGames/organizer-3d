@@ -1,0 +1,14 @@
+---
+description: Organizer 3D project conventions — engine, scope, and docs-first workflow
+alwaysApply: true
+---
+
+# Organizer 3D
+
+- Godot **4.7** (Forward Plus), **GDScript only**. No C# / Mono.
+- First-person WASD + mouse prototype. No combat. Do not import FPS shooter kits.
+- Kenney **CC0** assets only unless the user names another free pack.
+- Read `docs/` before changing a mechanic. Update that mechanic's markdown in the same change.
+- `docs/mechanics/backpack.md`, `recipes.md`, and `merge.md` are stubs. Do not implement them until the stub is rewritten as a real spec.
+- Data lives in `ItemDefinition` / `PillarDefinition` resources, not hardcoded id lists in gameplay code.
+- Keep the v1 loop: Pillar 1 → House 1 → three deposits at Pillar 2 → House 2.

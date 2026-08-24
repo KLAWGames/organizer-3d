@@ -1,0 +1,20 @@
+---
+description: Keep mechanic docs current — they are the source of truth
+globs: docs/**/*.md
+alwaysApply: false
+---
+
+# Design docs
+
+Each mechanic file owns:
+
+1. **States** the system can be in.
+2. **Player-facing rules** (what the player can do and see).
+3. **Not yet** — explicit non-goals so stubs stay stubs.
+
+When you change a rule in code, change this file in the same edit. Do not leave the doc describing old behavior.
+
+- Implemented mechanics: player, interaction, inventory, items, pillars, buildings, interiors.
+- Stubs (do not add implementation notes that imply they shipped): backpack, recipes, merge.
+- Link related docs instead of duplicating rules.
+- Keep the tone factual. No marketing copy in mechanic files.

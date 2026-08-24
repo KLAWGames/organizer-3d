@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3 uid="uid://house01organizer"]
+
+[ext_resource type="Script" path="res://scripts/buildings/rising_building.gd" id="1_house"]
+
+[node name="House01" type="Node3D"]
+script = ExtResource("1_house")
+building_id = &"house_01"

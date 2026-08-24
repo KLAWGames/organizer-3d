@@ -1,0 +1,15 @@
+.godot/
+android/
+export_presets.cfg
+tools/
+*.zip
+.DS_Store
+Thumbs.db
+
+# Kenney packs include unused duplicates; the game loads glTF/GLB only.
+assets/kenney/**/DAE format/
+assets/kenney/**/FBX format/
+assets/kenney/**/OBJ format/
+assets/kenney/**/STL format/
+assets/kenney/**/Isometric/
+assets/kenney/**/Side/
