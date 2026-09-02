@@ -6,7 +6,10 @@ Packs used (CC0 1.0 Universal):
 
 - [Furniture Kit](https://kenney.nl/assets/furniture-kit) — household clutter and lamps
 - [Building Kit](https://kenney.nl/assets/building-kit) — walls, floors, doors
-- [Nature Kit](https://kenney.nl/assets/nature-kit) — rocks and outdoor scatter
+- [Cube Pets](https://kenney.nl/assets/cube-pets) — shelf collectibles
+- [Car Kit](https://kenney.nl/assets/car-kit) — shelf collectibles
+- [Mini Characters](https://kenney.nl/assets/mini-characters) — shelf collectibles
+- [Food Kit](https://kenney.nl/assets/food-kit) — shelf collectibles
 
 Author: [Kenney](https://kenney.nl)
 

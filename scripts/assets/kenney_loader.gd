@@ -5,6 +5,10 @@ const PACK_ROOTS := {
 	"furniture": "res://assets/kenney/furniture-kit",
 	"building": "res://assets/kenney/building-kit",
 	"nature": "res://assets/kenney/nature-kit",
+	"pets": "res://assets/kenney/cube-pets",
+	"cars": "res://assets/kenney/car-kit",
+	"characters": "res://assets/kenney/mini-characters",
+	"food": "res://assets/kenney/food-kit",
 }
 
 const MODEL_FOLDERS := [
@@ -14,6 +18,28 @@ const MODEL_FOLDERS := [
 	"glb",
 	"Models",
 ]
+
+
+static func list_models(pack: String) -> PackedStringArray:
+	var names := PackedStringArray()
+	var root: String = PACK_ROOTS.get(pack, "")
+	if root == "":
+		return names
+	for folder in MODEL_FOLDERS:
+		var folder_path := root.path_join(folder)
+		var dir := DirAccess.open(folder_path)
+		if dir == null:
+			continue
+		dir.list_dir_begin()
+		var file := dir.get_next()
+		while file != "":
+			if file.ends_with(".glb") or file.ends_with(".gltf"):
+				names.append(file.get_basename())
+			file = dir.get_next()
+		dir.list_dir_end()
+		if not names.is_empty():
+			break
+	return names
 
 
 static func instantiate(pack: String, model_name: String) -> Node3D:

@@ -11,4 +11,4 @@ alwaysApply: true
 - Read `docs/` before changing a mechanic. Update that mechanic's markdown in the same change.
 - `docs/mechanics/backpack.md`, `recipes.md`, and `merge.md` are stubs. Do not implement them until the stub is rewritten as a real spec.
 - Data lives in `ItemDefinition` / `PillarDefinition` resources, not hardcoded id lists in gameplay code.
-- Keep the v1 loop: Pillar 1 → House 1 → three deposits at Pillar 2 → House 2.
+- Keep the v1 loop: starting key → unlock/press Pillar 1 → fill House 1 shelf (5) → key → unlock/press Pillar 2 → fill House 2 shelf (6).

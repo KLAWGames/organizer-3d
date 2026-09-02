@@ -9,13 +9,15 @@ These files are the source of truth for game rules. Code follows the docs. When 
 
 ## Mechanics (implemented)
 
-- [player.md](mechanics/player.md) — first-person movement and camera
+- [player.md](mechanics/player.md) — first-person movement, camera, inspect
 - [interaction.md](mechanics/interaction.md) — look-at raycast, prompts, E / click
-- [inventory.md](mechanics/inventory.md) — slot-based carry, pickup, drop
-- [items.md](mechanics/items.md) — item ids, key items, decoys
-- [pillars.md](mechanics/pillars.md) — button states, lights, deposits
-- [buildings.md](mechanics/buildings.md) — rising houses
-- [interiors.md](mechanics/interiors.md) — transparent walls, outside blacked out
+- [inventory.md](mechanics/inventory.md) — 1-slot carry, in-hand, inspect/rotate
+- [items.md](mechanics/items.md) — kit mesh + color, physics piles
+- [keys.md](mechanics/keys.md) — gold keys unlock pillars
+- [shelves.md](mechanics/shelves.md) — full-color shelf targets, completion grants a key
+- [pillars.md](mechanics/pillars.md) — locked / ready / used
+- [buildings.md](mechanics/buildings.md) — Furniture Kit rooms that rise
+- [interiors.md](mechanics/interiors.md) — opaque rooms, wall collision, drop layers
 
 ## Mechanics (stub — do not implement yet)
 

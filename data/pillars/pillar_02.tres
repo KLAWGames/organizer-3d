@@ -5,5 +5,5 @@
 [resource]
 script = ExtResource("1")
 id = &"pillar_02"
-required_item_ids = Array[StringName]([&"red_rock", &"lantern", &"baseball"])
+required_item_ids = Array[StringName]([])
 unlocks_building_id = &"house_02"

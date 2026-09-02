@@ -10,3 +10,5 @@ func _ready() -> void:
 		var runner := SmokeRunnerScript.new()
 		runner.name = "SmokeRunner"
 		add_child(runner)
+	else:
+		GameState.toast("Click the window, pick up the key on the table")

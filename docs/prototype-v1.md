@@ -1,10 +1,10 @@
 # Prototype v1
 
-A single Godot 4.7 first-person level that plays the core loop end to end.
+A single Godot 4.7 first-person level: keys unlock pillars, pillars raise rooms, shelves ask for five (then six) colored kit items hidden in a physics pile.
 
 ## Win condition
 
-House 2 has risen. The player has deposited a red rock, a lantern, and a baseball at Pillar 2 and pressed its button.
+House 2's 6-slot shelf is filled.
 
 ## Controls
 
@@ -12,24 +12,22 @@ House 2 has risen. The player has deposited a red rock, a lantern, and a basebal
 |---|---|
 | WASD | Move |
 | Mouse | Look |
-| E or left click | Interact (pickup, deposit, press) |
-| Q | Drop held item at feet |
-| Escape | Release / recapture mouse |
+| E or left click | Interact (pickup, place on shelf, use key, press button) |
+| Q (hold) | Charge throw along look; longer hold = farther; release to launch |
+| F (hold) | Inspect / rotate held item |
+| Shift (hold) | Zoom |
+| Escape | Cancel throw or inspect; then release mouse |
 
 ## Layout
 
 Empty dirt field.
 
-- **Pillar 1** near the spawn. Green light. No item requirements.
-- **House 1** starts buried. Rises when Pillar 1 is pressed. One room, door on the field side, clutter, three key items, 8–12 decoys.
-- **Pillar 2** a short walk from House 1. Red until the three key items are deposited, then green.
-- **House 2** starts buried near Pillar 2. Smaller teaser shell with a table and a non-functional poster. Rises when Pillar 2 is pressed.
-
-## Content list
-
-Key items (must be depositable at Pillar 2): `red_rock`, `lantern`, `baseball`.
-
-Decoys (pickable, occupy the slot, rejected at Pillar 2): household clutter from the Furniture Kit.
+- **Start table** next to Pillar 1 with a gold key (already in the world).
+- **Pillar 1** locked until that key is used, then green. Press → House 1 rises.
+- **House 1** — Furniture Kit room, 5-slot bookcase shelf with full-color targets, 400 physics items on the floor. Five unique (model, colorway) targets appear once each.
+- Filling House 1's shelf grants a key.
+- **Pillar 2** locked until that key is used. Press → House 2 rises.
+- **House 2** — another shelf room with **6** full-color targets and a new 400-item pile.
 
 ## Out of scope
 

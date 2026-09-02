@@ -6,8 +6,11 @@ extends Node3D
 @export var rise_time: float = 2.0
 
 var _risen: bool = false
-var _shell_meshes: Array[MeshInstance3D] = []
-var _shell_materials: Array[StandardMaterial3D] = []
+var _pile_defs: Array[ItemDefinition] = []
+var _pile_origin: Vector3 = Vector3.ZERO
+var _pile_extents: Vector3 = Vector3(2.2, 0.9, 1.8)
+var _pile_layer: int = 1
+var _pile_seed: int = 1
 
 
 func _ready() -> void:
@@ -19,9 +22,12 @@ func _ready() -> void:
 		(zone as InteriorZone).building_id = building_id
 
 
-func register_shell(mesh: MeshInstance3D, material: StandardMaterial3D) -> void:
-	_shell_meshes.append(mesh)
-	_shell_materials.append(material)
+func configure_pile(defs: Array[ItemDefinition], origin: Vector3, extents: Vector3, layer: int, rng_seed: int) -> void:
+	_pile_defs = defs
+	_pile_origin = origin
+	_pile_extents = extents
+	_pile_layer = layer
+	_pile_seed = rng_seed
 
 
 func rise() -> void:
@@ -36,15 +42,39 @@ func rise() -> void:
 
 func _on_risen() -> void:
 	_set_active(true)
+	_spawn_pile()
 
 
-func set_shell_transparent(transparent: bool) -> void:
-	var alpha := 0.25 if transparent else 1.0
-	var tween := create_tween()
-	tween.set_parallel(true)
-	for mat in _shell_materials:
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		tween.tween_property(mat, "albedo_color:a", alpha, 0.35)
+func _spawn_pile() -> void:
+	if _pile_defs.is_empty():
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = _pile_seed + 17
+	var cols := 20
+	var rows := 12
+	var per_layer := cols * rows
+	var span_x := maxf(_pile_extents.x * 2.0, 0.7)
+	var span_z := maxf(_pile_extents.z * 2.0, 0.7)
+	var spacing_x := span_x / float(cols)
+	var spacing_z := span_z / float(rows)
+	var spacing_y := 0.32
+	for i in _pile_defs.size():
+		var layer := int(i / per_layer)
+		var rem := i % per_layer
+		var ix := rem % cols
+		var iz := int(rem / cols)
+		var offset := Vector3(
+			-_pile_extents.x + (float(ix) + 0.5) * spacing_x + rng.randf_range(-0.08, 0.08),
+			0.18 + float(layer) * spacing_y + rng.randf_range(-0.02, 0.05),
+			-_pile_extents.z + (float(iz) + 0.5) * spacing_z + rng.randf_range(-0.08, 0.08)
+		)
+		var at := to_global(_pile_origin + offset)
+		var item := WorldItem.spawn(_pile_defs[i], at, self, _pile_layer, false)
+		item.rotation_degrees = Vector3(
+			rng.randf_range(-12.0, 12.0),
+			rng.randf_range(0.0, 360.0),
+			rng.randf_range(-12.0, 12.0)
+		)
 
 
 func _set_active(active: bool) -> void:
@@ -56,6 +86,8 @@ func _set_active(active: bool) -> void:
 
 
 func _toggle_collision(node: Node, active: bool) -> void:
+	if node is CollisionObject3D and (node as CollisionObject3D).collision_layer == 0:
+		return
 	if node is CollisionShape3D:
 		(node as CollisionShape3D).disabled = not active
 	for child in node.get_children():

@@ -10,10 +10,10 @@ A ray from the camera center finds the nearest interactable.
 
 ## Player-facing rules
 
-- Range is short (about 2.5 m). You must walk up to things.
+- Range is about 3.5 m.
 - One interactable at a time. Closest hit along the ray wins.
-- Aimed objects may highlight (emission or outline).
-- Prompt text comes from the object (`"Press button"`, `"Pick up lantern"`, `"Needs: red rock, lantern, baseball"`).
+- Aimed objects glow (emission), they do not turn transparent.
+- Prompt text comes from the object (`"Pick up red apple"`, `"Place on shelf"`, `"Needs a key"`, `"Press button"`).
 
 ## Not yet
 

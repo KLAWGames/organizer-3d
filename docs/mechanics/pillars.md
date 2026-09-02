@@ -5,30 +5,29 @@ A pillar is a stone column with a button and a status light. Data: `PillarDefini
 ## Resource fields
 
 - `id: StringName`
-- `required_item_ids: Array[StringName]`
 - `unlocks_building_id: StringName`
+- Pillars do **not** take household items. They take a **key**.
 
 ## States
 
-`waiting_items` → `ready` → `used`
+`locked` → `ready` → `used`
 
-- Starts in `waiting_items` if it still needs items, otherwise `ready`.
-- Light is **red** in `waiting_items`, **green** in `ready`, **dim / off** in `used`.
+- Starts `locked` (red light) unless a designer marks it ready.
+- Light is **red** in `locked`, **green** in `ready`, **dim** in `used`.
 - Press is only legal in `ready`. Press moves to `used` and asks `GameState` to rise `unlocks_building_id`.
 
 ## Player-facing rules
 
-- Interact while `waiting_items` and holding a required item: deposit that one item, consume it from inventory, toast `"Deposited <name>"`.
-- Interact while `waiting_items` and holding a non-required item: reject, toast `"It doesn't want that"`. Item stays in inventory.
-- Interact while `waiting_items` and empty-handed: show remaining needs in the prompt. No state change.
+- Interact while `locked` and holding a key: consume the key, go `ready`, toast `"Unlocked"`.
+- Interact while `locked` and empty-handed or holding a non-key: prompt `"Needs a key"`.
 - Interact while `ready`: press the button.
 - Interact while `used`: prompt `"Already used"`.
 
 ## V1 pillars
 
-- **Pillar 1** — no requirements, starts `ready`, unlocks `house_01`.
-- **Pillar 2** — requires `red_rock`, `lantern`, `baseball` (any order, no duplicates needed), unlocks `house_02`.
+- **Pillar 1** — starts `locked`. Starting key is on the table beside it. Unlocks `house_01`.
+- **Pillar 2** — starts `locked`. Key comes from House 1's completed shelf. Unlocks `house_02`.
 
 ## Not yet
 
-Multi-count recipes (`3x cloth`), depositing several items in one interact, pillar reset.
+Multi-key doors, pillar reset, keys that only fit one pillar.

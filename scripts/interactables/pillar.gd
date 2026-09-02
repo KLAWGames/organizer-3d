@@ -1,12 +1,11 @@
 class_name Pillar
 extends Interactable
 
-enum State { WAITING_ITEMS, READY, USED }
+enum State { LOCKED, READY, USED }
 
 @export var definition: PillarDefinition
 
-var state: State = State.READY
-var deposited_ids: Array[StringName] = []
+var state: State = State.LOCKED
 
 @onready var _light: MeshInstance3D = $Light
 @onready var _button: MeshInstance3D = $Button
@@ -14,8 +13,6 @@ var deposited_ids: Array[StringName] = []
 
 func _ready() -> void:
 	super._ready()
-	if definition != null and not definition.required_item_ids.is_empty():
-		state = State.WAITING_ITEMS
 	_refresh_light()
 
 
@@ -26,10 +23,7 @@ func get_prompt() -> String:
 		State.READY:
 			return "Press button"
 		_:
-			var remaining := _remaining_names()
-			if remaining.is_empty():
-				return "Press button"
-			return "Needs: %s" % ", ".join(remaining)
+			return "Needs a key"
 
 
 func interact(_player: Node) -> void:
@@ -38,26 +32,19 @@ func interact(_player: Node) -> void:
 			GameState.toast("Already used")
 		State.READY:
 			_press()
-		State.WAITING_ITEMS:
-			_try_deposit()
+		State.LOCKED:
+			_try_unlock()
 
 
-func _try_deposit() -> void:
+func _try_unlock() -> void:
 	var held := Inventory.first_held()
-	if held == null:
-		var remaining := _remaining_names()
-		GameState.toast("Needs: %s" % ", ".join(remaining))
+	if held == null or not held.is_key:
+		GameState.toast("Needs a key")
 		return
-	if not _needs(held.id):
-		GameState.toast("It doesn't want that")
-		return
-	Inventory.remove_first(held.id)
-	deposited_ids.append(held.id)
-	GameState.toast("Deposited %s" % held.display_name)
-	if _remaining_ids().is_empty():
-		state = State.READY
-		_refresh_light()
-		GameState.toast("The light turns green")
+	Inventory.take_first_held()
+	state = State.READY
+	_refresh_light()
+	GameState.toast("Unlocked")
 
 
 func _press() -> void:
@@ -67,34 +54,13 @@ func _press() -> void:
 		GameState.rise_building(definition.unlocks_building_id)
 
 
-func _needs(id: StringName) -> bool:
-	return _remaining_ids().has(id)
-
-
-func _remaining_ids() -> Array[StringName]:
-	var remaining: Array[StringName] = []
-	if definition == null:
-		return remaining
-	for required_id in definition.required_item_ids:
-		if not deposited_ids.has(required_id):
-			remaining.append(required_id)
-	return remaining
-
-
-func _remaining_names() -> PackedStringArray:
-	var names := PackedStringArray()
-	for required_id in _remaining_ids():
-		names.append(str(required_id).replace("_", " "))
-	return names
-
-
 func _refresh_light() -> void:
 	if _light == null:
 		return
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	match state:
-		State.WAITING_ITEMS:
+		State.LOCKED:
 			mat.albedo_color = Color(0.85, 0.12, 0.1)
 			mat.emission_enabled = true
 			mat.emission = Color(0.9, 0.1, 0.08)

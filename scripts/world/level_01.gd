@@ -4,6 +4,7 @@ extends Node3D
 
 func _ready() -> void:
 	_build_ground()
+	_build_start_table()
 	_build_pillars()
 	_build_houses()
 	_scatter_nature()
@@ -34,19 +35,49 @@ func _build_ground() -> void:
 	floor_mesh.add_child(body)
 
 
+func _build_start_table() -> void:
+	var table := KenneyLoader.instantiate("furniture", "tableCoffee")
+	if table == null:
+		table = MeshInstance3D.new()
+		var box := BoxMesh.new()
+		box.size = Vector3(0.9, 0.4, 0.9)
+		(table as MeshInstance3D).mesh = box
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color(0.45, 0.32, 0.22)
+		(table as MeshInstance3D).material_override = mat
+	table.name = "StartTable"
+	table.position = Vector3(-1.8, 0.0, 2.4)
+	ItemVisual.disable_collision(table)
+	ItemVisual.set_layers(table, GameState.LAYER_WORLD)
+	add_child(table)
+	var collider := StaticBody3D.new()
+	collider.collision_layer = 1
+	collider.collision_mask = 0
+	var shape := CollisionShape3D.new()
+	var box_shape := BoxShape3D.new()
+	box_shape.size = Vector3(0.95, 0.4, 0.95)
+	shape.shape = box_shape
+	shape.position.y = 0.2
+	collider.add_child(shape)
+	table.add_child(collider)
+
+	var key := WorldItem.spawn(ItemCatalog.make_key(), Vector3(-1.8, 0.42, 2.4), self, GameState.LAYER_WORLD, true)
+	key.name = "start_key"
+
+
 func _build_pillars() -> void:
-	var pillar_1 := _make_pillar(&"pillar_01", PackedStringArray(), &"house_01")
+	var pillar_1 := _make_pillar(&"pillar_01", &"house_01")
 	pillar_1.position = Vector3(0.0, 0.0, 2.2)
 	ItemVisual.set_layers(pillar_1, GameState.LAYER_WORLD)
 	add_child(pillar_1)
 
-	var pillar_2 := _make_pillar(&"pillar_02", PackedStringArray(["red_rock", "lantern", "baseball"]), &"house_02")
+	var pillar_2 := _make_pillar(&"pillar_02", &"house_02")
 	pillar_2.position = Vector3(9.5, 0.0, -3.5)
 	ItemVisual.set_layers(pillar_2, GameState.LAYER_WORLD)
 	add_child(pillar_2)
 
 
-func _make_pillar(id: StringName, required: PackedStringArray, unlocks: StringName) -> Pillar:
+func _make_pillar(id: StringName, unlocks: StringName) -> Pillar:
 	var pillar := Pillar.new()
 	pillar.name = String(id)
 	var path := "res://data/pillars/%s.tres" % String(id)
@@ -56,11 +87,9 @@ func _make_pillar(id: StringName, required: PackedStringArray, unlocks: StringNa
 		var def := PillarDefinition.new()
 		def.id = id
 		def.unlocks_building_id = unlocks
-		var ids: Array[StringName] = []
-		for item_id in required:
-			ids.append(StringName(item_id))
-		def.required_item_ids = ids
 		pillar.definition = def
+	if pillar.definition != null:
+		pillar.definition.unlocks_building_id = unlocks
 
 	var column := MeshInstance3D.new()
 	column.name = "Column"

@@ -5,15 +5,16 @@ Slot-based carry. Autoload `Inventory`.
 ## States
 
 - `slot_count` starts at **1**.
-- `slots` is an array of `ItemDefinition` or empty. Length always equals `slot_count`.
+- `slots` length always equals `slot_count`.
 - Full when every slot is occupied.
 
 ## Player-facing rules
 
 - Pickup fails if full. HUD toast: `"Hands full"`.
-- Drop (Q) places the first occupied slot's item on the ground in front of the player and clears that slot.
-- Deposit at a pillar consumes the matching held item (the first slot that matches).
-- HUD is a row of squares. Empty squares are empty. Filled squares show the item icon or name.
+- Hold **Q** to throw: look with the mouse to aim, then hold Q. The longer you hold, the farther it goes. Release Q to launch. Esc cancels and keeps the item.
+- The held item is visible in-hand (lower right of the view).
+- Hold **F** to inspect: movement and look pause, mouse-drag rotates the item, release F or Esc returns it to the hand.
+- Using a key or placing on a shelf consumes the matching held item.
 
 ## API (keep this)
 
@@ -21,8 +22,10 @@ Slot-based carry. Autoload `Inventory`.
 can_pickup() -> bool
 add(item: ItemDefinition) -> bool
 remove_first(id: StringName) -> ItemDefinition
+take_first_held() -> ItemDefinition
+first_held() -> ItemDefinition
 held_items() -> Array[ItemDefinition]
-set_slot_count(n: int)  # unused in v1, required later
+set_slot_count(n: int)
 ```
 
 ## Not yet

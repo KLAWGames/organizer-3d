@@ -16,17 +16,15 @@ func _process(_delta: float) -> void:
 			if Time.get_ticks_msec() - _phase_started_ms < 250:
 				return
 			_check_kenney()
+			_pick_key()
+			_interact_named("pillar_01")
 			_interact_named("pillar_01")
 			_phase = 1
 			_phase_started_ms = Time.get_ticks_msec()
 		1:
-			if Time.get_ticks_msec() - _phase_started_ms < 2200:
+			if Time.get_ticks_msec() - _phase_started_ms < 8000:
 				return
-			_pick("red_rock")
-			_interact_named("pillar_02")
-			_pick("lantern")
-			_interact_named("pillar_02")
-			_pick("baseball")
+			_fill_house_1_shelf()
 			_interact_named("pillar_02")
 			_interact_named("pillar_02")
 			_phase = 2
@@ -35,14 +33,18 @@ func _process(_delta: float) -> void:
 			if Time.get_ticks_msec() - _phase_started_ms < 400:
 				return
 			if GameState.player != null:
-				GameState.player.global_position = Vector3(0.0, 0.1, -12.0)
+				GameState.player.global_position = Vector3(0.0, 0.1, -7.5)
 			_phase = 3
 			_phase_started_ms = Time.get_ticks_msec()
 		3:
 			if Time.get_ticks_msec() - _phase_started_ms < 400:
 				return
 			if GameState.current_interior != &"house_01":
-				_fail("Entering house 1 did not black out the world")
+				_fail("Entering house 1 did not register the interior zone")
+			var camera := GameState.player.get_node_or_null("Camera3D") as Camera3D
+			var world_bit := 1 << (GameState.LAYER_WORLD - 1)
+			if camera != null and (camera.cull_mask & world_bit) == 0:
+				_fail("Town should stay visible inside a house")
 			else:
 				print("INTERIOR house_01")
 			if GameState.player != null:
@@ -50,7 +52,7 @@ func _process(_delta: float) -> void:
 			_phase = 4
 			_phase_started_ms = Time.get_ticks_msec()
 		4:
-			if Time.get_ticks_msec() - _phase_started_ms < 2200:
+			if Time.get_ticks_msec() - _phase_started_ms < 2300:
 				return
 			if GameState.current_interior != &"":
 				_fail("Leaving house 1 did not restore the town")
@@ -61,15 +63,53 @@ func _check_kenney() -> void:
 	var lamp := KenneyLoader.instantiate("furniture", "lampRoundTable")
 	var rock := KenneyLoader.instantiate("nature", "rock_smallA")
 	var sofa := KenneyLoader.instantiate("furniture", "loungeSofa")
-	print("KENNEY lampRoundTable=", lamp != null, " rock_smallA=", rock != null, " loungeSofa=", sofa != null)
-	if lamp == null or rock == null or sofa == null:
+	var cat := KenneyLoader.instantiate("pets", "animal-cat")
+	var car := KenneyLoader.instantiate("cars", "hatchback-sports")
+	var figure := KenneyLoader.instantiate("characters", "character-male-a")
+	var apple := KenneyLoader.instantiate("food", "apple")
+	print("KENNEY furniture=", lamp != null and sofa != null, " nature=", rock != null, " pets=", cat != null, " cars=", car != null, " characters=", figure != null, " food=", apple != null)
+	if lamp == null or rock == null or sofa == null or cat == null or car == null or figure == null or apple == null:
 		_fail("Kenney models did not instance")
-	if lamp:
-		lamp.free()
-	if rock:
-		rock.free()
-	if sofa:
-		sofa.free()
+	for node in [lamp, rock, sofa, cat, car, figure, apple]:
+		if node:
+			node.free()
+
+
+func _fill_house_1_shelf() -> void:
+	for target in ItemCatalog.house_1_targets():
+		_pick_matching(target)
+		_place_matching(target)
+
+
+func _pick_key() -> void:
+	for node in get_tree().get_nodes_in_group("world_item"):
+		var world_item := node as WorldItem
+		if world_item != null and world_item.definition != null and world_item.definition.is_key:
+			world_item.interact(GameState.player)
+			print("PICKED key held=", Inventory.first_held() != null)
+			return
+	_fail("Missing starting key")
+
+
+func _pick_matching(target: ItemDefinition) -> void:
+	var item := _find_matching_item(target)
+	if item == null:
+		_fail("Missing world item %s" % target.id)
+		return
+	item.interact(GameState.player)
+	print("PICKED ", target.id, " held=", Inventory.first_held() != null)
+
+
+func _place_matching(target: ItemDefinition) -> void:
+	for node in get_tree().get_nodes_in_group("shelf_slot"):
+		var slot := node as ShelfSlot
+		if slot == null or slot.filled or slot.required == null:
+			continue
+		if slot.required.matches(target):
+			slot.interact(GameState.player)
+			print("PLACED ", target.id)
+			return
+	_fail("Missing shelf slot for %s" % target.id)
 
 
 func _interact_named(node_name: String) -> void:
@@ -81,19 +121,10 @@ func _interact_named(node_name: String) -> void:
 	print("INTERACT ", node_name)
 
 
-func _pick(id: String) -> void:
-	var item := _find_item(id)
-	if item == null:
-		_fail("Missing world item %s" % id)
-		return
-	item.interact(GameState.player)
-	print("PICKED ", id, " held=", Inventory.first_held() != null)
-
-
-func _find_item(id: String) -> WorldItem:
+func _find_matching_item(target: ItemDefinition) -> WorldItem:
 	for node in get_tree().get_nodes_in_group("world_item"):
 		var world_item := node as WorldItem
-		if world_item != null and world_item.definition != null and String(world_item.definition.id) == id:
+		if world_item != null and world_item.definition != null and world_item.definition.matches(target):
 			return world_item
 	return null
 
@@ -120,8 +151,9 @@ func _finish() -> void:
 		_fail("House 2 was not registered")
 	elif (house_2 as Node3D).position.y < -0.5:
 		_fail("House 2 did not rise, y=%s" % (house_2 as Node3D).position.y)
-	if Inventory.first_held() != null:
-		_fail("Inventory should be empty after deposits")
+	var held := Inventory.first_held()
+	if held != null:
+		_fail("Inventory should be empty after unlocking pillar 2, held=%s" % held.id)
 	if _failed:
 		print("SMOKE FAILED")
 		get_tree().quit(1)
